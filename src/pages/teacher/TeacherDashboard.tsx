@@ -1,78 +1,34 @@
+import {
+Award,
+CheckSquare,
+ChevronRight,
+ClipboardList,
+FileText,
+MessagesSquare,
+PenTool
+} from 'lucide-react';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AnnouncementsPanel } from '../../components/academic/AnnouncementsPanel';
+import { CampusEvents } from '../../components/academic/CampusEvents';
 import {
-  BookOpen,
-  Calendar,
-  Users,
-  FileText,
-  CheckSquare,
-  MessagesSquare,
-  HelpCircle,
-  Clock,
-  Mail,
-  ChevronRight,
-  ClipboardList,
-  PenTool,
-  Award,
-  Plus
-} from 'lucide-react';
-import {
-  INSTITUTIONAL_ANNOUNCEMENTS,
-  TEACHER_UPCOMING_ACTIVITIES,
-  TEACHER_CLASSES
+TEACHER_UPCOMING_ACTIVITIES
 } from '../../mocks/academicData';
 import { useAuthStore } from '../../store/useAuthStore';
+import { teacherCanAccess,useCampusStore } from '../../store/useCampusStore';
 
 export const TeacherDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
-
-  const teacherAnnouncements = INSTITUTIONAL_ANNOUNCEMENTS.filter(
-    (a) => a.targetRole === 'TEACHER' || a.targetRole === 'ALL'
-  );
+  const assignedCourses=useCampusStore(s=>s.courses).filter(c=>teacherCanAccess(c,user));
 
   return (
     <div className="space-y-6">
+      <CampusEvents />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left 8 Cols: Announcements, My Classes Grid, Quick Access */}
         <div className="lg:col-span-8 space-y-6">
-          {/* ANUNCIOS IMPORTANTES */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-subtle">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-700">
-                  <BookOpen className="w-4 h-4" />
-                </div>
-                <h2 className="font-black text-sm text-slate-900 uppercase tracking-wider">
-                  ANUNCIOS IMPORTANTES
-                </h2>
-              </div>
-              <button
-                type="button"
-                className="text-xs font-bold text-amber-700 hover:text-amber-800 transition-colors flex items-center gap-1"
-              >
-                <span>Ver todos</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {teacherAnnouncements.slice(0, 3).map((ann) => (
-                <div
-                  key={ann.id}
-                  className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-slate-200 transition-colors flex items-start justify-between gap-4"
-                >
-                  <div className="space-y-1">
-                    <h3 className="font-bold text-xs text-slate-900">{ann.title}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">{ann.description}</p>
-                  </div>
-                  <span className="text-[11px] font-semibold text-slate-400 whitespace-nowrap bg-white px-2.5 py-1 rounded-md border border-slate-200 shadow-2xs">
-                    {ann.date}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <AnnouncementsPanel />
 
           {/* MIS CLASES ACTUALES (Mockup 5) */}
           <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-subtle">
@@ -81,16 +37,16 @@ export const TeacherDashboard: React.FC = () => {
                 MIS CLASES ACTUALES
               </h2>
               <span className="text-xs text-slate-500 font-semibold">
-                Semestre Primavera 2026
+                Ciclo de demostración
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {TEACHER_CLASSES.map((cls, idx) => {
+              {assignedCourses.map((cls, idx) => {
                 const isGold = idx % 2 !== 0;
                 return (
                   <div
-                    key={cls.id}
+                    key={cls.code}
                     className="p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-utla-navy transition-all shadow-sm flex flex-col justify-between"
                   >
                     <div className="flex items-start gap-3">
@@ -107,14 +63,14 @@ export const TeacherDashboard: React.FC = () => {
                         </h3>
                         <p className="text-xs font-mono font-bold text-utla-gold">{cls.code}</p>
                         <p className="text-xs text-slate-500">
-                          Estudiantes: <strong>{cls.studentsCount}</strong>
+                          Estudiantes: <strong>{useCampusStore.getState().gradebooks[cls.code]?.rows.length || 0}</strong>
                         </p>
                       </div>
                     </div>
 
                     <button
                       type="button"
-                      onClick={() => navigate('/teacher/grades')}
+                      onClick={() => navigate('/teacher/class/'+cls.code)}
                       className={`mt-4 w-full py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-2 ${
                         isGold
                           ? 'bg-utla-gold text-utla-navy-deep hover:bg-amber-400'
@@ -149,7 +105,7 @@ export const TeacherDashboard: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => navigate('/teacher/grades')}
+                onClick={() => navigate('/teacher/syllabus')}
                 className="mt-4 w-full py-2 bg-utla-navy text-white text-xs font-bold rounded-xl hover:bg-utla-navy-light transition-colors"
               >
                 Ver Mis Sílabus

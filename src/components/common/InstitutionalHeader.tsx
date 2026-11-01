@@ -1,23 +1,21 @@
-import React, { useState } from 'react';
+import { Bell,BookOpen,ChevronDown,GraduationCap,LogOut,Shield } from 'lucide-react';
+import React,{ useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, ChevronDown, LogOut, UserCheck, Shield, BookOpen, GraduationCap } from 'lucide-react';
-import { UtlaLogo } from './UtlaLogo';
 import { useAuthStore } from '../../store/useAuthStore';
-import { UserRole } from '../../types/user';
+import { LanguageSelector } from './LanguageSelector';
+import { UtlaLogo } from './UtlaLogo';
 
 interface InstitutionalHeaderProps {
   bannerTitle?: string;
   subBanner?: string;
-  showRoleSwitcher?: boolean;
 }
 
 export const InstitutionalHeader: React.FC<InstitutionalHeaderProps> = ({
   bannerTitle,
   subBanner,
-  showRoleSwitcher = true,
 }) => {
   const navigate = useNavigate();
-  const { user, role, switchRole, logout } = useAuthStore();
+  const { user, role, logout } = useAuthStore();
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
@@ -49,21 +47,13 @@ export const InstitutionalHeader: React.FC<InstitutionalHeaderProps> = ({
   const currentRoleInfo = roleDisplayMap[role];
   const displayBanner = bannerTitle || currentRoleInfo.portalBanner;
 
-  const handleRoleChange = (newRole: UserRole) => {
-    switchRole(newRole);
-    setMenuOpen(false);
-    if (newRole === 'STUDENT') navigate('/student');
-    else if (newRole === 'TEACHER') navigate('/teacher');
-    else if (newRole === 'ADMIN') navigate('/admin');
-  };
-
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
   return (
-    <header className="bg-utla-navy text-white border-b-2 border-utla-gold/50 shadow-md relative z-40 select-none">
+    <header data-portal-header className="bg-utla-navy text-white border-b-2 border-utla-gold/50 shadow-md relative z-40 select-none">
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
         {/* Left: Brand Identity */}
         <div
@@ -93,48 +83,7 @@ export const InstitutionalHeader: React.FC<InstitutionalHeaderProps> = ({
 
         {/* Right: User details, Notifications, Role Switcher */}
         <div className="flex items-center gap-3 sm:gap-5">
-          {/* Quick Role Switcher Pills (Lead Architect feature to easily test all 3 personas) */}
-          {showRoleSwitcher && (
-            <div className="hidden md:flex items-center bg-utla-navy-dark/90 p-1 rounded-lg border border-utla-navy-light text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => handleRoleChange('STUDENT')}
-                className={`px-2.5 py-1 rounded transition-all ${
-                  role === 'STUDENT'
-                    ? 'bg-utla-gold text-utla-navy-deep font-bold shadow-sm'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-                title="Cambiar a vista de Estudiante"
-              >
-                Estudiante
-              </button>
-              <button
-                type="button"
-                onClick={() => handleRoleChange('TEACHER')}
-                className={`px-2.5 py-1 rounded transition-all ${
-                  role === 'TEACHER'
-                    ? 'bg-utla-gold text-utla-navy-deep font-bold shadow-sm'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-                title="Cambiar a vista de Profesor"
-              >
-                Profesor
-              </button>
-              <button
-                type="button"
-                onClick={() => handleRoleChange('ADMIN')}
-                className={`px-2.5 py-1 rounded transition-all ${
-                  role === 'ADMIN'
-                    ? 'bg-utla-gold text-utla-navy-deep font-bold shadow-sm'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-                title="Cambiar a vista de Administrador"
-              >
-                Admin
-              </button>
-            </div>
-          )}
-
+          <LanguageSelector />
           {/* Notifications Bell */}
           <div className="relative">
             <button
@@ -214,33 +163,6 @@ export const InstitutionalHeader: React.FC<InstitutionalHeaderProps> = ({
                       ID: {user.studentId}
                     </span>
                   )}
-                </div>
-
-                <div className="p-2">
-                  <div className="px-3 py-1.5 text-[11px] font-bold uppercase text-slate-400">
-                    Cambiar Perfil de Acceso
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRoleChange('STUDENT')}
-                    className="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-slate-100 flex items-center gap-2 font-medium"
-                  >
-                    <GraduationCap className="w-4 h-4 text-utla-navy" /> Portal Estudiante
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleRoleChange('TEACHER')}
-                    className="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-slate-100 flex items-center gap-2 font-medium"
-                  >
-                    <BookOpen className="w-4 h-4 text-utla-navy" /> Portal Profesor
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleRoleChange('ADMIN')}
-                    className="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-slate-100 flex items-center gap-2 font-medium"
-                  >
-                    <Shield className="w-4 h-4 text-utla-navy" /> Portal Administrador
-                  </button>
                 </div>
 
                 <div className="p-2 border-t border-slate-100">

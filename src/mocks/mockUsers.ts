@@ -5,7 +5,7 @@ export const MOCK_STUDENT: User = {
   name: 'Juan Carlos López',
   email: 'j.lopez@estudiantes.myutla.org',
   role: 'STUDENT',
-  studentId: 'UTLA-2025-12345',
+  studentId: '77321113',
   program: 'Licenciatura en Teología',
   semester: '1er Semestre',
   status: 'Activo',

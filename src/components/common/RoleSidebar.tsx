@@ -1,33 +1,32 @@
-import React from 'react';
-import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import {
-  Home,
-  User,
-  BookOpen,
-  CheckSquare,
-  MessagesSquare,
-  Star,
-  Mail,
-  Folder,
-  HelpCircle,
-  LogOut,
-  Users,
-  FileText,
-  Megaphone,
-  BarChart3,
-  Settings,
-  GraduationCap,
-  Briefcase,
-  DollarSign,
-  FileCheck,
-  FolderArchive,
-  ShieldCheck,
-  Library,
-  ChevronRight,
-  ClipboardList
+BarChart3,
+BookOpen,
+Briefcase,
+CheckSquare,
+ChevronRight,
+ClipboardList,
+DollarSign,
+FileCheck,
+FileText,
+Folder,
+FolderArchive,
+GraduationCap,
+HelpCircle,
+Home,
+Library,
+LogOut,
+Mail,
+Megaphone,
+MessagesSquare,
+Settings,
+ShieldCheck,
+Star,
+User,
+Users
 } from 'lucide-react';
+import React from 'react';
+import { NavLink,useLocation,useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/useAuthStore';
-import { UserRole } from '../../types/user';
 
 interface SidebarItem {
   name: string;
@@ -50,6 +49,7 @@ export const RoleSidebar: React.FC = () => {
     { name: 'Inicio', path: '/student', icon: Home },
     { name: 'Mi Perfil', path: '/student/profile', icon: User },
     { name: 'Mis Clases', path: '/student/classes', icon: BookOpen },
+    { name: 'Catálogo de Clases', path: '/student/catalog', icon: Library },
     { name: 'Tareas', path: '/student/assignments', icon: ClipboardList, badge: '1' },
     { name: 'Foros', path: '/student/forums', icon: MessagesSquare, badge: '2' },
     { name: 'Calificaciones', path: '/student/grades', icon: Star },
@@ -119,6 +119,7 @@ export const RoleSidebar: React.FC = () => {
               <NavLink
                 key={item.path}
                 to={item.path}
+                end={['/student','/teacher','/admin'].includes(item.path)}
                 className={({ isActive }) =>
                   `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all group ${
                     isActive

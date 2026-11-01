@@ -1,4 +1,4 @@
-export type AttendanceCode = 'P' | 'J' | 'A' | 'O' | 'W';
+export type AttendanceCode = 'P' | 'J' | 'A' | 'O' | 'W' | '-';
 
 export interface StudentGradeRow {
   index: number;

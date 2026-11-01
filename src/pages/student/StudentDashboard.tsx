@@ -1,20 +1,20 @@
+import {
+BookOpen,
+CalendarCheck,
+ChevronRight,
+CreditCard,
+FileCheck,
+FileText,
+FolderOpen,
+HelpCircle,
+Library,
+MessageSquareQuote
+} from 'lucide-react';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  BookOpen,
-  CalendarCheck,
-  CreditCard,
-  FileText,
-  FileCheck,
-  Calendar,
-  ChevronRight,
-  ExternalLink,
-  Library,
-  HelpCircle,
-  FolderOpen,
-  MessageSquareQuote
-} from 'lucide-react';
-import { INSTITUTIONAL_ANNOUNCEMENTS, UPCOMING_EVENTS } from '../../mocks/academicData';
+import { AnnouncementsPanel } from '../../components/academic/AnnouncementsPanel';
+import { CampusEvents } from '../../components/academic/CampusEvents';
+import { UPCOMING_EVENTS } from '../../mocks/academicData';
 import { useAuthStore } from '../../store/useAuthStore';
 
 export const StudentDashboard: React.FC = () => {
@@ -23,46 +23,11 @@ export const StudentDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <CampusEvents />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left 8 cols: Announcements & Quick Access Action Cards */}
         <div className="lg:col-span-8 space-y-6">
-          {/* ANUNCIOS IMPORTANTES */}
-          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-subtle">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-utla-navy/10 flex items-center justify-center text-utla-navy">
-                  <BookOpen className="w-4 h-4" />
-                </div>
-                <h2 className="font-black text-sm text-utla-navy uppercase tracking-wider">
-                  ANUNCIOS IMPORTANTES
-                </h2>
-              </div>
-              <button
-                type="button"
-                className="text-xs font-bold text-utla-navy hover:text-utla-gold transition-colors flex items-center gap-1"
-              >
-                <span>Ver todos</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              {INSTITUTIONAL_ANNOUNCEMENTS.slice(0, 3).map((ann) => (
-                <div
-                  key={ann.id}
-                  className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-slate-200 transition-colors flex items-start justify-between gap-4"
-                >
-                  <div className="space-y-1">
-                    <h3 className="font-bold text-xs text-slate-900">{ann.title}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">{ann.description}</p>
-                  </div>
-                  <span className="text-[11px] font-semibold text-slate-400 whitespace-nowrap bg-white px-2.5 py-1 rounded-md border border-slate-200 shadow-2xs">
-                    {ann.date}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <AnnouncementsPanel />
 
           {/* QUICK ACTION CARDS (Mockup 3 bottom-left) */}
           <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-subtle">
@@ -82,7 +47,7 @@ export const StudentDashboard: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigate('/student/classes')}
+                  onClick={() => navigate('/student/catalog')}
                   className="mt-4 w-full py-2 bg-utla-navy text-white text-xs font-bold rounded-lg hover:bg-utla-navy-light transition-colors"
                 >
                   Ver Catálogo
@@ -104,7 +69,7 @@ export const StudentDashboard: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigate('/student/classes')}
+                  onClick={() => navigate('/student/catalog')}
                   className="mt-4 w-full py-2 bg-utla-gold text-utla-navy font-black text-xs rounded-lg hover:bg-amber-400 transition-colors shadow-sm"
                 >
                   Inscribirse
@@ -153,7 +118,7 @@ export const StudentDashboard: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigate('/student/profile')}
+                  onClick={() => navigate('/student/classes')}
                   className="px-4 py-2 bg-utla-gold text-utla-navy font-bold text-xs rounded-lg hover:bg-amber-400 whitespace-nowrap"
                 >
                   Entrar a Clase
@@ -177,7 +142,7 @@ export const StudentDashboard: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => navigate('/student/profile')}
+                  onClick={() => navigate('/student/grades')}
                   className="px-4 py-2 bg-utla-navy text-white font-bold text-xs rounded-lg hover:bg-utla-navy-light whitespace-nowrap"
                 >
                   Ver Transcripción

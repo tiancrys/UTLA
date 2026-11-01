@@ -3,7 +3,7 @@ import utlaLogoPng from '../../assets/utla-logo.png';
 
 interface UtlaLogoProps {
   className?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'hero';
   showText?: boolean;
   textColor?: 'white' | 'navy';
   subtextColor?: 'gold' | 'muted';
@@ -21,6 +21,7 @@ export const UtlaLogo: React.FC<UtlaLogoProps> = ({
     md: 'w-12 h-12',
     lg: 'w-16 h-16',
     xl: 'w-24 h-24',
+    hero: 'w-44 h-44 sm:w-56 sm:h-56',
   };
 
   return (

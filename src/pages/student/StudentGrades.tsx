@@ -1,78 +1,138 @@
-import React from 'react';
-import { Award, Printer, Download, CheckCircle2 } from 'lucide-react';
-import { useAuthStore } from '../../store/useAuthStore';
-
-export const StudentGrades: React.FC = () => {
-  const { user } = useAuthStore();
-
+import { useCampusStore } from "../../store/useCampusStore";
+import { useAuthStore } from "../../store/useAuthStore";
+import { useTranslation } from "../../i18n/useLocale";
+import { normalizeBook } from "../../lib/grades";
+export function StudentGrades() {
+  const t = useTranslation();
+  const user = useAuthStore((s) => s.user);
+  const {
+    gradebooks,
+    courses,
+    enrollments,
+    entries,
+    evaluations,
+    finalReports,
+  } = useCampusStore();
+  const enrolled = courses.filter((c) =>
+    enrollments.some((e) => e.userId === user?.id && e.courseCode === c.code),
+  );
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <header className="panel flex flex-wrap justify-between gap-4">
         <div>
-          <h1 className="text-xl font-black text-utla-navy font-serif">
-            Calificaciones &amp; Transcripción No Oficial
+          <h1 className="font-serif text-2xl font-bold text-utla-navy">
+            {t(
+              "Calificaciones y transcripción no oficial",
+              "Grades and unofficial transcript",
+            )}
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Estudiante: <strong>{user?.name}</strong> • ID: <strong>{user?.studentId}</strong>
+          <p className="text-sm text-slate-500 mt-2">
+            {user?.name} · {user?.studentId}
           </p>
         </div>
         <button
-          type="button"
+          className="btn-secondary no-print"
           onClick={() => window.print()}
-          className="px-4 py-2 bg-utla-navy text-white rounded-xl text-xs font-bold hover:bg-utla-navy-light flex items-center gap-1.5 shadow-sm"
         >
-          <Printer className="w-4 h-4 text-utla-gold" />
-          <span>Imprimir Transcripción</span>
+          {t("Imprimir transcripción", "Print transcript")}
         </button>
-      </div>
-
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-subtle overflow-hidden">
-        <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-          <span className="font-extrabold text-xs text-utla-navy uppercase">
-            Semestre Actual: Primavera 2026
-          </span>
-          <span className="text-xs font-bold text-slate-600">
-            Promedio Acumulado: <strong className="text-emerald-700">78.34 / 100 (A)</strong>
-          </span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#0F2042] text-white uppercase text-[11px]">
-              <tr>
-                <th className="p-3">Código</th>
-                <th className="p-3">Asignatura</th>
-                <th className="p-3">Profesor</th>
-                <th className="p-3 text-center">Créditos</th>
-                <th className="p-3 text-center">Asistencia</th>
-                <th className="p-3 text-center">% Final</th>
-                <th className="p-3 text-center">Grado</th>
-                <th className="p-3 text-center">Estado</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              <tr className="hover:bg-amber-50/40">
-                <td className="p-3 font-mono font-bold text-slate-700">CB103</td>
-                <td className="p-3 font-bold text-slate-900">Introducción al Nuevo Testamento</td>
-                <td className="p-3 text-slate-600">Pr. Luis A. Rentería</td>
-                <td className="p-3 text-center">3.0</td>
-                <td className="p-3 text-center font-semibold text-emerald-700">95% (4/5)</td>
-                <td className="p-3 text-center font-black text-slate-900">91.65%</td>
-                <td className="p-3 text-center">
-                  <span className="px-2.5 py-0.5 rounded font-black text-xs bg-emerald-100 text-emerald-800">
-                    A
-                  </span>
-                </td>
-                <td className="p-3 text-center">
-                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                    Aprobada
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      </header>
+      {!enrolled.length && (
+        <p className="panel text-sm text-slate-500">
+          {t(
+            "Aún no tienes cursos inscritos.",
+            "You have not enrolled in a course yet.",
+          )}
+        </p>
+      )}
+      {enrolled.map((c) => {
+        const book = gradebooks[c.code]
+          ? normalizeBook(gradebooks[c.code])
+          : undefined;
+        const row = book?.rows.find((r) => r.code === user?.studentId);
+        const own = entries.filter(
+          (e) => e.courseCode === c.code && e.userId === user?.id,
+        );
+        const present = row
+          ? Object.values(row.attendance).filter((a) => a === "P" || a === "J")
+              .length
+          : 0;
+        return (
+          <section className="panel space-y-4" key={c.code}>
+            <div className="flex justify-between gap-3">
+              <h2 className="font-serif font-bold text-lg text-utla-navy">
+                {c.code} · {c.name}
+              </h2>
+              <span className="text-xs text-slate-500">
+                {finalReports[c.code]
+                  ? t("Acta finalizada", "Finalized report")
+                  : t("Provisional", "Provisional")}
+              </span>
+            </div>
+            <div className="grid sm:grid-cols-3 gap-3 text-sm">
+              <p className="bg-slate-50 p-3 rounded-xl">
+                {t("Nota en acta", "Report grade")}:{" "}
+                <strong>{row?.gradePercentage.toFixed(2) ?? "—"} / 100</strong>
+              </p>
+              <p className="bg-slate-50 p-3 rounded-xl">
+                {t("Grado", "Letter grade")}:{" "}
+                <strong>{row?.letterGrade ?? "—"}</strong>
+              </p>
+              <p className="bg-slate-50 p-3 rounded-xl">
+                {t("Asistencia", "Attendance")}:{" "}
+                <strong>
+                  {present}/5 ({present * 20}%)
+                </strong>
+              </p>
+            </div>
+            <h3 className="text-sm font-semibold">
+              {t("Evaluaciones del aula", "Classroom evaluations")}
+            </h3>
+            {own.length ? (
+              <ul className="space-y-2 text-sm">
+                {own.map((entry) => (
+                  <li key={entry.id} className="p-3 border rounded-lg">
+                    <div className="flex flex-wrap justify-between gap-2">
+                      <span>
+                        {
+                          evaluations.find((e) => e.id === entry.evaluationId)
+                            ?.title
+                        }
+                      </span>
+                      <strong>
+                        {entry.score === undefined
+                          ? t("Pendiente de calificar", "Pending grading")
+                          : entry.score.toFixed(2) +
+                            " / " +
+                            evaluations.find((e) => e.id === entry.evaluationId)
+                              ?.maxPoints}
+                      </strong>
+                    </div>
+                    {entry.feedback && (
+                      <p className="text-xs text-slate-500 mt-2">
+                        {entry.feedback}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-slate-500">
+                {t(
+                  "Aún no hay entregas registradas.",
+                  "No submissions recorded yet.",
+                )}
+              </p>
+            )}
+            <p className="text-xs text-amber-800">
+              {t(
+                "Las notas del aula y las del acta se muestran por separado hasta definir la ponderación institucional.",
+                "Classroom and report grades are shown separately pending institutional weighting rules.",
+              )}
+            </p>
+          </section>
+        );
+      })}
     </div>
   );
-};
+}

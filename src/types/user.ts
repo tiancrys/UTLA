@@ -5,6 +5,7 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
+  allowedRoles?: UserRole[];
   avatarUrl?: string;
   studentId?: string;
   program?: string;
@@ -18,7 +19,7 @@ export interface AuthState {
   user: User | null;
   role: UserRole;
   isAuthenticated: boolean;
-  login: (role: UserRole, email?: string) => void;
+  login: (role: UserRole, email?: string, user?: User, remember?: boolean) => void;
   logout: () => void;
   switchRole: (role: UserRole) => void;
 }

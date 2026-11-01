@@ -1,89 +1,32 @@
-import React, { useState } from 'react';
 import {
-  Users,
-  GraduationCap,
-  BookOpen,
-  DollarSign,
-  ClipboardList,
-  FileCheck,
-  FolderArchive,
-  Mail,
-  Library,
-  Settings,
-  ShieldCheck,
-  Plus,
-  ChevronRight,
-  TrendingUp,
-  Clock,
-  Calendar,
-  Award,
-  BarChart3,
-  CheckCircle2
+Award,
+BarChart3,
+BookOpen,
+Calendar,
+ClipboardList,
+Clock,
+DollarSign,
+FileCheck,
+FolderArchive,
+GraduationCap,
+Library,
+Mail,
+Settings,
+ShieldCheck,
+TrendingUp,
+Users
 } from 'lucide-react';
-import { INSTITUTIONAL_ANNOUNCEMENTS } from '../../mocks/academicData';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AnnouncementsPanel } from '../../components/academic/AnnouncementsPanel';
 
 export const AdminDashboard: React.FC = () => {
-  const [showNewAnnouncementModal, setShowNewAnnouncementModal] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-  const [newDesc, setNewDesc] = useState('');
-
-  const adminAnnouncements = INSTITUTIONAL_ANNOUNCEMENTS.filter(
-    (a) => a.targetRole === 'ADMIN' || a.targetRole === 'ALL'
-  );
-
+  const navigate = useNavigate();
   return (
     <div className="space-y-6">
       {/* Top Grid: Anuncios Importantes & Resumen Institucional KPIs */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left 7 cols: ANUNCIOS IMPORTANTES */}
-        <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-subtle">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-utla-navy/10 flex items-center justify-center text-utla-navy">
-                <BookOpen className="w-4 h-4" />
-              </div>
-              <h2 className="font-black text-sm text-utla-navy uppercase tracking-wider">
-                ANUNCIOS IMPORTANTES
-              </h2>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowNewAnnouncementModal(true)}
-                className="px-3 py-1 bg-utla-navy text-white text-[11px] font-bold rounded-lg hover:bg-utla-navy-light transition-colors flex items-center gap-1 shadow-2xs"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>NUEVO ANUNCIO</span>
-              </button>
-              <button
-                type="button"
-                className="text-xs font-bold text-slate-500 hover:text-utla-navy flex items-center gap-0.5 ml-2"
-              >
-                <span>Ver todos</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {adminAnnouncements.slice(0, 3).map((ann) => (
-              <div
-                key={ann.id}
-                className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-slate-200 transition-colors flex items-start justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <h3 className="font-bold text-xs text-slate-900">{ann.title}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">{ann.description}</p>
-                </div>
-                <span className="text-[11px] font-semibold text-slate-400 whitespace-nowrap bg-white px-2.5 py-1 rounded-md border border-slate-200 shadow-2xs">
-                  {ann.date}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Right 5 cols: RESUMEN INSTITUCIONAL (Mockup 7 top-right) */}
+        <div className="lg:col-span-7"><AnnouncementsPanel /></div>
         <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-subtle">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
             <h2 className="font-black text-sm text-utla-navy uppercase tracking-wider">
@@ -247,7 +190,7 @@ export const AdminDashboard: React.FC = () => {
             <div className="grid grid-cols-2 gap-3 text-center text-xs">
               <button
                 type="button"
-                onClick={() => alert('Calendario Académico')}
+                onClick={() => navigate('/admin/programs')}
                 className="p-3 rounded-xl border border-slate-200 hover:border-utla-navy hover:bg-slate-50 flex flex-col items-center gap-1.5"
               >
                 <Calendar className="w-5 h-5 text-utla-navy" />
@@ -288,6 +231,8 @@ export const AdminDashboard: React.FC = () => {
         </div>
       </div>
 
+      <div className="panel flex flex-wrap gap-3"><button className="btn-secondary" onClick={() => navigate('/admin/students')}>Acceso Perfil Estudiantil</button><button className="btn-secondary" onClick={() => navigate('/admin/teachers')}>Acceso Perfil del Maestro</button></div>
+
       {/* Bottom Summary Bar: RESUMEN GENERAL (Mockup 7 bottom banner) */}
       <div className="bg-white rounded-2xl p-6 border-2 border-slate-200 shadow-subtle">
         <h2 className="font-black text-xs text-utla-navy uppercase tracking-wider mb-4">
@@ -327,57 +272,6 @@ export const AdminDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Modal for Nuevo Anuncio */}
-      {showNewAnnouncementModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <h3 className="font-extrabold text-base text-utla-navy uppercase font-serif">
-              Publicar Nuevo Anuncio Institucional
-            </h3>
-            <div className="space-y-3 text-xs">
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Título:</label>
-                <input
-                  type="text"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="Ej. Convocatoria Asamblea Teológica"
-                  className="w-full p-2.5 border rounded-lg"
-                />
-              </div>
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Descripción:</label>
-                <textarea
-                  rows={3}
-                  value={newDesc}
-                  onChange={(e) => setNewDesc(e.target.value)}
-                  placeholder="Detalles del anuncio..."
-                  className="w-full p-2.5 border rounded-lg"
-                />
-              </div>
-            </div>
-            <div className="pt-3 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowNewAnnouncementModal(false)}
-                className="px-4 py-2 border rounded-xl text-xs font-semibold"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  alert('Anuncio institucional publicado con éxito en todos los portales.');
-                  setShowNewAnnouncementModal(false);
-                }}
-                className="px-5 py-2 bg-utla-navy text-white rounded-xl text-xs font-bold hover:bg-utla-navy-light"
-              >
-                Publicar Anuncio
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
