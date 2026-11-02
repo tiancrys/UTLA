@@ -63,3 +63,13 @@ Si ya está descargado y no hay cambios locales pendientes, ejecutar `git pull -
 El [PDF original de Rectoría](docs/referencias/primeras-correcciones.pdf) y el [seguimiento de correcciones](docs/primeras-correcciones.md) están versionados. Para retomar en Codex, abrir esta carpeta y pedir continuar con los pendientes de ese seguimiento.
 
 Los perfiles de prueba, entregas y actas creados en el navegador de un equipo no se transfieren mediante Git. Cada navegador conserva su propia demostración local.
+
+### Terminal de Codex en este equipo Windows
+
+Si `npm` no está en el PATH de la terminal, con las dependencias ya instaladas se puede iniciar directamente:
+
+```sh
+node node_modules/vite/bin/vite.js --host 127.0.0.1
+```
+
+La dirección local habitual es `http://127.0.0.1:5173/`. Para instalar de nuevo las dependencias desde una terminal normal, instalar Node con npm y ejecutar `npm ci`. El build utiliza Node para copiar `404.html` y funciona también en Windows.

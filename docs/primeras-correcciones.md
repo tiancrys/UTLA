@@ -89,3 +89,19 @@ Fuente: las seis páginas del [PDF de correcciones de Rectoría](referencias/pri
 5. Cerrar sesión e ingresar como docente para revisar la clase, calificar y dar feedback.
 6. Abrir el acta, descargar Excel y finalizarla. Recargar para comprobar el bloqueo.
 7. Ingresar como administrador: revisar Finanzas, Inscripciones y Control de actas; reabrir el acta si se necesita corregir.
+
+## Continuación en Windows (1 de noviembre de 2026)
+
+- Instaladas las dependencias locales y sustituido `cp` por una copia con Node en el build, compatible con Windows y Linux.
+- Tareas estudiantiles consulta evaluaciones, inscripciones, entregas, notas y feedback del mismo almacén del aula. Sus enlaces abren la semana correspondiente; las entregas se realizan en el aula.
+- Usuarios administrativos reúne las cuentas demo, cuentas locales y solicitudes de registro, sin duplicados por ID. Las rutas de estudiantes y docentes filtran el perfil correspondiente. La edición de perfiles continúa pendiente.
+- Reportes docentes calcula alumnos, promedio y asistencia desde las actas persistidas, con filtro por ciclo y control de la fecha de acceso. El promedio incluye ceros; la asistencia usa P/J/A y excluye estados pendientes, retiros y oyentes. La exportación Excel está disponible en el acta enlazada.
+- Se retiraron de estas tres pantallas los datos fijos y las acciones simuladas. Mensajería, recursos, sílabos y otras pantallas heredadas siguen pendientes.
+- Verificación de esta continuación: TypeScript, build, lint y nueve pruebas automatizadas. La prueba nueva comprueba que Tareas use las entregas y feedback del aula y separe alumnos y cursos. No se completó un recorrido visual: el navegador de Playwright no está instalado en este entorno.
+
+## Ajustes del portal (2 de noviembre de 2026)
+
+- Eliminados los botones MYUTLA/MYABTC y la etiqueta del dominio en la bienvenida.
+- Aplicada la imagen `src/assets/fondo utla.jpg` al panel institucional, con un degradado para facilitar la lectura.
+- El registro muestra errores de requisitos y coincidencia de contraseñas junto a los campos, al salir de ellos, y mantiene el aviso junto a Continuar.
+- Verificación antes de sincronizar: TypeScript, compilación de producción y nueve pruebas correctas. Lint sin errores, con advertencias existentes en pantallas heredadas.

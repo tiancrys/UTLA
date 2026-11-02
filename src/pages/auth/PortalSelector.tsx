@@ -1,22 +1,20 @@
-import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, BookOpen, GraduationCap, Globe } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, BookOpen, GraduationCap } from "lucide-react";
 import { UtlaLogo } from "../../components/common/UtlaLogo";
 import { useTranslation } from "../../i18n/useLocale";
+import fondoUtla from "../../assets/fondo utla.jpg";
 export function PortalSelector() {
   const t = useTranslation();
-  const [params, setParams] = useSearchParams();
-  const abtc = params.get("institution") === "abtc";
   return (
     <div className="max-w-6xl w-full overflow-hidden rounded-3xl border border-white/15 shadow-2xl">
       <div className="grid lg:grid-cols-5">
-        <section className="relative lg:col-span-3 p-8 sm:p-14 overflow-hidden bg-[radial-gradient(ellipse_at_top_left,_#355477_0%,_#142949_45%,_#08162d_90%)]">
-          <div className="absolute -right-20 -top-24 w-96 h-96 border-[45px] border-utla-gold/10 rounded-full" />
-          <div className="absolute -left-32 -bottom-40 w-96 h-96 border-[1px] border-utla-gold/30 rounded-full" />
+        <section
+          className="relative lg:col-span-3 p-8 sm:p-14 overflow-hidden bg-cover bg-center bg-utla-navy"
+          style={{
+            backgroundImage: `linear-gradient(180deg, rgba(8, 22, 45, 0.3) 0%, rgba(8, 22, 45, 0.75) 55%, rgba(8, 22, 45, 0.95) 100%), url("${fondoUtla}")`,
+          }}
+        >
           <div className="relative">
-            <span className="inline-flex gap-2 items-center rounded-full bg-white/10 px-4 py-2 text-xs tracking-widest text-amber-200">
-              <Globe size={14} />
-              {abtc ? "MYABTC.ORG" : "MYUTLA.ORG"}
-            </span>
             <div className="my-10">
               <UtlaLogo size="hero" showText={false} />
             </div>
@@ -66,22 +64,6 @@ export function PortalSelector() {
             >
               {t("¿Necesitas ayuda?", "Need help?")}
             </a>
-            <div className="flex gap-4 mt-5">
-              <button
-                type="button"
-                className={!abtc ? "font-bold underline" : "text-slate-500"}
-                onClick={() => setParams({ institution: "utla" })}
-              >
-                MYUTLA
-              </button>
-              <button
-                type="button"
-                className={abtc ? "font-bold underline" : "text-slate-500"}
-                onClick={() => setParams({ institution: "abtc" })}
-              >
-                MYABTC
-              </button>
-            </div>
           </div>
         </section>
       </div>

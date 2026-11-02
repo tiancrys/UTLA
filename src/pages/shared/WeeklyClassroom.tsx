@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   BookOpen,
   FileText,
@@ -365,7 +365,12 @@ export function WeeklyClassroom() {
   const { courseCode } = useParams();
   const user = useAuthStore((s) => s.user);
   const { courses, enrollments, evaluations, finalReports } = useCampusStore();
-  const [week, setWeek] = useState(1);
+  const [searchParams] = useSearchParams();
+  const [week, setWeek] = useState(() => {
+    const requested = Number(searchParams.get('week') ?? 1);
+    const weeks = courses.find(c => c.code === courseCode)?.weeks ?? 6;
+    return Number.isInteger(requested) && requested >= 0 && requested <= weeks ? requested : 1;
+  });
   const course = courses.find((c) => c.code === courseCode);
   const teacher = user?.role !== "STUDENT";
   if (

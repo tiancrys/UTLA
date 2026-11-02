@@ -50,8 +50,21 @@ export function Register() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState<User | null>(null);
-  const update = <K extends keyof Form>(key: K, value: Form[K]) =>
+  const [passwordTouched, setPasswordTouched] = useState(false);
+  const [confirmTouched, setConfirmTouched] = useState(false);
+  const passwordError =
+    passwordTouched && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(data.password)
+      ? t(
+          "La contraseña necesita al menos 8 caracteres, una mayúscula, una minúscula y un número.",
+          "Password needs at least 8 characters, uppercase, lowercase and a number.",
+        )
+      : confirmTouched && data.password !== data.confirmPassword
+        ? t("Las contraseñas no coinciden.", "Passwords do not match.")
+        : "";
+  const update = <K extends keyof Form>(key: K, value: Form[K]) => {
     setData((d) => ({ ...d, [key]: value }));
+    if (key === "password" || key === "confirmPassword") setError("");
+  };
   const go = (n: number) => {
     setStep(n);
     setError("");
@@ -93,7 +106,20 @@ export function Register() {
         }
         value={String(data[key])}
         onChange={(e) => update(key, e.target.value as never)}
-        aria-describedby={key === "password" ? "password-help" : undefined}
+        onBlur={() => {
+          if (key === "password") setPasswordTouched(true);
+          if (key === "confirmPassword") setConfirmTouched(true);
+        }}
+        aria-invalid={
+          (key === "password" || key === "confirmPassword") && passwordError
+            ? true
+            : undefined
+        }
+        aria-describedby={
+          key === "password" || key === "confirmPassword"
+            ? `password-help${passwordError ? " password-error" : ""}`
+            : undefined
+        }
       />
     </label>
   );
@@ -149,10 +175,8 @@ export function Register() {
     e.preventDefault();
     setError("");
     if (step === 1) {
-      if (data.password !== data.confirmPassword) {
-        setError(t("Las contraseñas no coinciden.", "Passwords do not match."));
-        return;
-      }
+      setPasswordTouched(true);
+      setConfirmTouched(true);
       if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(data.password)) {
         setError(
           t(
@@ -160,6 +184,10 @@ export function Register() {
             "Password needs at least 8 characters, uppercase, lowercase and a number.",
           ),
         );
+        return;
+      }
+      if (data.password !== data.confirmPassword) {
+        setError(t("Las contraseñas no coinciden.", "Passwords do not match."));
         return;
       }
       if (
@@ -329,6 +357,15 @@ export function Register() {
                   "Password: at least 8 characters with uppercase, lowercase and a number. Example: MyPassword2026!",
                 )}
               </p>
+              {passwordError && (
+                <p
+                  id="password-error"
+                  aria-live="polite"
+                  className="p-3 bg-red-50 rounded-lg text-red-700 text-sm"
+                >
+                  {passwordError}
+                </p>
+              )}
               <div className="grid sm:grid-cols-3 gap-4">
                 {field(
                   "birthDate",

@@ -214,3 +214,21 @@ test("cálculo, límites y resumen de notas se derivan de los puntos", () => {
     ),
   );
 });
+
+
+const { studentAssignments } = await import('../src/lib/campusViews');
+test('tareas refleja las entregas y feedback del aula y separa alumnos y cursos', () => {
+  const state = campus.getState();
+  const tasks = studentAssignments(student, state.evaluations, state.entries, state.enrollments);
+  const quiz = tasks.find(a => a.evaluation.kind === 'QUIZ' && a.evaluation.week === 1)!;
+  assert.equal(quiz.status, 'GRADED');
+  assert.equal(quiz.entry?.score, 4);
+  assert.equal(quiz.entry?.feedback, 'Comentario');
+  assert.ok(tasks.every(a => a.evaluation.courseCode === 'CEB103'));
+  assert.ok(tasks.every(a => a.evaluation.kind !== 'FORUM'));
+  const newcomer = { ...student, id: 'test-enrollment', studentId: '77329999' };
+  const otherTasks = studentAssignments(newcomer, state.evaluations, state.entries, state.enrollments);
+  assert.ok(otherTasks.length > 0);
+  assert.ok(otherTasks.every(a => a.status === 'PENDING' && !a.entry));
+  assert.deepEqual(studentAssignments(null, state.evaluations, state.entries, state.enrollments), []);
+});
